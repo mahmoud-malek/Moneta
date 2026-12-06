@@ -18,7 +18,7 @@ services:
       - key: FLASK_ENV
         value: production
       - key: PYTHON_VERSION
-        value: 3.10.12
+        value: 3.12.7
 databases:
   - name: moneta-db
     plan: free
