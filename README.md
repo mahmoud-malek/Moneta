@@ -75,19 +75,31 @@ The legacy `run` script configures an HTTP-only Nginx server; production session
 cookies require HTTPS, so configure and verify TLS before making that VM setup
 public.
 
-## Deploying on Render
+## Free-tier deployment
 
-Render can build and host the app as a managed web service. The included `render.yaml` blueprint provisions a web service and a managed PostgreSQL database. The application supports PostgreSQL through SQLAlchemy and `psycopg2`.
+The included `render.yaml` configures a free Render web service and asks for an
+external PostgreSQL connection string; it does not create a Render database.
+For a free demo, use a free PostgreSQL project from
+[Supabase](https://supabase.com/pricing). The app supports PostgreSQL through
+SQLAlchemy and `psycopg2`.
 
-1. Push your code to a GitHub repository (public or private).
-2. Create a Render account at [https://render.com](https://render.com) and connect it to your GitHub repository.
-3. From the Render dashboard, choose **New + → Blueprint** and select this repository. Render will read `render.yaml`, create the `moneta-db` PostgreSQL database, and set up the `moneta-web` service.
-4. When prompted, review the environment variables:
-   - `SECRET_KEY` is generated automatically.
-   - `MONETA_DATABASE_URL` comes from the managed database connection string.
-   - `MONETA_DB_DRIVER` is set to `postgresql+psycopg2`.
-   - You can add optional overrides (such as custom session secrets) under **Environment → Add Environment Variable**.
-5. Click **Apply** to start the first deploy. Render will run `pip install -r requirements.txt` and start the app via `gunicorn wsgi:application`.
+1. Create a Supabase project on its free plan and copy its PostgreSQL connection
+   string. Keep the string private; it contains the database password.
+2. Push the repository to GitHub and connect it to [Render](https://render.com).
+3. In the Render dashboard, choose **New + → Blueprint** and select this
+   repository. Render reads `render.yaml` and creates the `moneta-web` service.
+4. When prompted, set `MONETA_DATABASE_URL` to the Supabase connection string.
+   `SECRET_KEY` is generated automatically, and `MONETA_DB_DRIVER` is set to
+   `postgresql+psycopg2`.
+5. Apply the Blueprint. Render installs `requirements.txt` and starts the app
+   with `gunicorn wsgi:application`.
+
+Free tiers have availability and storage limits: Render spins down an idle free
+web service after 15 minutes, while Supabase's free database has a 500 MB limit
+and pauses after a week without activity. Use this setup for a demo, not for
+real financial records or a service that needs guaranteed uptime and backups.
+Render's own free PostgreSQL databases expire after 30 days, so this Blueprint
+intentionally uses an external database.
 
 ### Data Migrations
 
@@ -102,6 +114,7 @@ For database initialization or one-off scripts, use Render Shell (available unde
 - Store sensitive credentials as Render environment variables rather than hard-coding them.
 - Rotate any credentials that were ever committed to Git. Removing them from the current files does not remove them from Git history.
 - Set a strong `SECRET_KEY` and database credentials in the hosting provider's secret manager; do not copy credentials from repository history.
+- Move to a paid database and web-service plan with backups before accepting real financial data.
 - Monitor logs in the Render dashboard under **Logs**.
 - Enable automatic deploys so pushes to the `main` branch redeploy the service.
 
