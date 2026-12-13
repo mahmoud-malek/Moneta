@@ -52,7 +52,7 @@ In the PythonAnywhere **Web** tab, scroll to the **Environment Variables** secti
 | `FLASK_ENV`           | `production`                                                                                                                    |
 | `PYTHONPATH`          | `/home/<username>/Moneta` (optional but keeps imports explicit)                                                                 |
 
-If you prefer, you can create a `.env` file and load it manually inside `passenger_wsgi.py`, but the Web UI variables are easier to maintain.
+The application does not load `.env` files automatically. Set production values in the PythonAnywhere Web UI and keep them out of the repository.
 
 ## 6. Configure the WSGI entry point
 
@@ -69,8 +69,6 @@ If you prefer, you can create a `.env` file and load it manually inside `passeng
    if str(PROJECT_ROOT) not in sys.path:
       sys.path.insert(0, str(PROJECT_ROOT))
 
-   os.environ.setdefault("MONETA_DATABASE_URL", "mysql+pymysql://username:password@username.mysql.pythonanywhere-services.com/username$default")
-   os.environ.setdefault("SECRET_KEY", "change-me")
    os.environ.setdefault("FLASK_ENV", "production")
 
    from wsgi import application

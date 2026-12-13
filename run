@@ -1,20 +1,28 @@
 #!/usr/bin/env bash
+set -euo pipefail
+
+# Legacy bare-VM setup. Configure HTTPS before using this deployment publicly.
+cd /home/ubuntu/Moneta
 
 # Update and install necessary packages
 sudo apt-get update
-sudo apt-get install -y python3 python3-pip python3-dev mysql-server libmysqlclient-dev nginx pkg-config
+sudo apt-get install -y python3 python3-venv mysql-server nginx
 
-# Install necessary Python packages for the user
-pip3 install --user flask flask-mysql gunicorn sqlalchemy mysqlclient
+# Install the application dependencies in an isolated environment
+python3 -m venv .venv
+.venv/bin/python -m pip install --upgrade pip
+.venv/bin/python -m pip install -r requirements.txt
 
 
 # Make sure setup scripts are executable
-chmod +x setup_env_variables
 chmod +x setup_database
 
-# Configure environment variables and database
-./setup_env_variables
+# Create the database; configure its application user separately.
 ./setup_database
+if ! sudo -u ubuntu test -r /etc/moneta.env; then
+    echo "Create /etc/moneta.env with SECRET_KEY and database settings first."
+    exit 1
+fi
 
 # Create a Gunicorn systemd service file
 sudo bash -c 'cat > /etc/systemd/system/moneta.service <<EOL
@@ -26,21 +34,17 @@ After=network.target
 User=ubuntu
 Group=ubuntu
 WorkingDirectory=/home/ubuntu/Moneta
-ExecStart=/home/ubuntu/.local/bin/gunicorn --workers 3 --bind 0.0.0.0:5003 --access-logfile /tmp/mo>
-Environment="PATH=/home/ubuntu/.local/bin:/usr/bin"
+ExecStart=/home/ubuntu/Moneta/.venv/bin/gunicorn --workers 3 --bind 127.0.0.1:5003 --access-logfile - --error-logfile - wsgi:application
+Environment="PATH=/home/ubuntu/Moneta/.venv/bin:/usr/bin"
 Environment="FLASK_ENV=production"
-Environment="MONETA_MYSQL_USER=moneta_user"
-Environment="MONETA_MYSQL_PWD=Moneta_User_PWD"
-Environment="MONETA_MYSQL_HOST=localhost"
-Environment="MONETA_MYSQL_PORT=3306"
-Environment="MONETA_MYSQL_DB=moneta_db"
-Environment="SECRET_KEY=fbf8404e5477436ca3c0ba3b02edb972"
+EnvironmentFile=/etc/moneta.env
 
 [Install]
 WantedBy=multi-user.target
 EOL'
 
 # Start and enable the Gunicorn service
+sudo systemctl daemon-reload
 sudo systemctl start moneta.service
 sudo systemctl enable moneta.service
 
@@ -49,7 +53,7 @@ sudo bash -c 'cat > /etc/nginx/sites-available/moneta <<EOL
 server {
     listen 80;
     listen [::]:80;
-    server_name 35.153.232.85;
+    server_name _;
 
     location / {
         proxy_pass http://127.0.0.1:5003;
@@ -70,3 +74,4 @@ sudo nginx -t
 sudo systemctl restart nginx
 
 echo "Setup Complete. Your Flask application is now running."
+echo "Configure HTTPS before public use; production session cookies require HTTPS."

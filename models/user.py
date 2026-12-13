@@ -5,12 +5,12 @@
 from models.base import BaseModel, Base
 from sqlalchemy import Column, String, Integer
 from sqlalchemy import DECIMAL
+from sqlalchemy import inspect
 from sqlalchemy.orm import relationship
 import models
 from models.category import Category
 from models.transaction import Transaction
 from decimal import Decimal
-known_classes = {'Category': Category, 'Transaction': Transaction}
 
 
 class User(BaseModel, Base):
@@ -19,7 +19,7 @@ class User(BaseModel, Base):
     __tablename__ = 'users'
     id = Column(String(36), primary_key=True)
     name = Column(String(128), nullable=False)
-    email = Column(String(128), nullable=False)
+    email = Column(String(128), nullable=False, unique=True, index=True)
     password = Column(String(255), nullable=False)
     category_count = Column(Integer, default=0)
     transaction_count = Column(Integer, default=0)
@@ -35,7 +35,7 @@ class User(BaseModel, Base):
         """ constructor method to initialize the user object """
         self.transaction_count = 0
         self.category_count = 0
-        self.current_balance = 0.0
+        self.current_balance = Decimal('0.000')
         super().__init__(*args, **kwargs)
 
     def add_category(self, category):
@@ -51,24 +51,15 @@ class User(BaseModel, Base):
     def delete_category(self, category):
         """ deletes a category from the user """
 
-        # check validation of category
-        try:
-            if isinstance(category, str) and category in known_classes:
-                category = known_classes[category]
-
-            elif not isinstance(category, Category):
-                return
-
-            if category not in self.categories:
-                return
-
-            self.categories.remove(category)
-            self.category_count -= 1
-            self.current_balance -= category.current_balance
-            self.transaction_count -= category.transaction_count
-            category.delete_category()
-        except Exception as e:
+        if not isinstance(category, Category) or category not in self.categories:
             return
+
+        self.categories.remove(category)
+        self.category_count -= 1
+        self.current_balance -= category.current_balance
+        self.transaction_count -= category.transaction_count
+        if inspect(category).persistent:
+            category.delete_category()
 
     def add_transaction(self, transaction, category):
         """ a function that adds a transaction """

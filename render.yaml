@@ -14,7 +14,7 @@ services:
       - key: SECRET_KEY
         generateValue: true
       - key: MONETA_DB_DRIVER
-        value: mysql+pymysql
+        value: postgresql+psycopg2
       - key: FLASK_ENV
         value: production
       - key: PYTHON_VERSION

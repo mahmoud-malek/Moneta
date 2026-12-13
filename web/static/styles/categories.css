@@ -86,9 +86,18 @@ header{
 	justify-content: center;
 }
 
-.logout-wrapper a{
+.logout-wrapper form {
+	margin: 0;
+}
+
+.logout-wrapper button {
+	background: none;
+	border: 0;
 	text-decoration: none;
-	color: black
+	color: black;
+	font: inherit;
+	cursor: pointer;
+	padding: 0;
 }
 
 /* Categories */

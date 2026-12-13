@@ -60,7 +60,7 @@ class TestDBStorage(unittest.TestCase):
 
     def test_save(self):
         """ Test the save method """
-        u2 = User(name='mahmoud', email='example.com', password='pass')
+        u2 = User(name='mahmoud', email='example2.com', password='pass')
         c2 = Category(name='food', description='food category')
         t2 = Transaction(amount=1000, description='test transaction')
         u2.add_category(c2)

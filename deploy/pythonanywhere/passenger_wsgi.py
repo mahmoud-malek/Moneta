@@ -21,10 +21,7 @@ if str(PROJECT_ROOT) not in sys.path:
 # if str(VENV_PATH / "lib/python3.10/site-packages") not in sys.path:
 #     sys.path.insert(0, str(VENV_PATH / "lib/python3.10/site-packages"))
 
-# Default environment variables. Override them in the PythonAnywhere Web UI
-# for production secrets.
-os.environ.setdefault("MONETA_DATABASE_URL", "mysql+pymysql://<username>:<password>@<host>/<dbname>")
-os.environ.setdefault("SECRET_KEY", "change-me")
+# Set MONETA_DATABASE_URL and SECRET_KEY in the PythonAnywhere Web UI.
 os.environ.setdefault("FLASK_ENV", "production")
 
 # Import the Flask application from the Moneta wsgi module.

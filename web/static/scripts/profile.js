@@ -45,7 +45,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const currentPassword = document.getElementById('currentPassword').value;
       const newPassword = document.getElementById('newPassword').value;
 
-      fetch('/api/v1/change-password', {
+      csrfFetch('/api/v1/change-password', {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json'
@@ -74,7 +74,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const updateData = {};
       updateData[currentField] = newValue;
 
-      fetch('/api/v1/edit-profile', {
+      csrfFetch('/api/v1/edit-profile', {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json'
@@ -101,14 +101,14 @@ document.addEventListener('DOMContentLoaded', () => {
 	deleteBtn.addEventListener('click', () => {
 		const confirmDelete = confirm('Are you sure you want to delete your account?');
 		if (confirmDelete) {
-			fetch('/api/v1/delete-account', {
+			csrfFetch('/api/v1/delete-account', {
 				method: 'DELETE'
 			})
 				.then(response => response.json())
 				.then(data => {
 					if (data.success) {
 						alert('Account deleted successfully');
-						window.location.href = '/logout';
+						window.location.href = '/';
 					} else {
 						alert(data.message || 'Error deleting account');
 					}
