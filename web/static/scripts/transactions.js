@@ -84,7 +84,7 @@ document.addEventListener('DOMContentLoaded', () => {
 	  type
 	};
 
-	fetch('/api/v1/transactions', {
+	csrfFetch('/api/v1/transactions', {
 	  method: 'POST',
 	  headers: {
 		'Content-Type': 'application/json'
@@ -209,7 +209,7 @@ document.addEventListener('DOMContentLoaded', () => {
 	  type
 	};
 
-	fetch(`/api/v1/transactions/${transactionID}`, {
+	csrfFetch(`/api/v1/transactions/${transactionID}`, {
 	  method: 'PUT',
 	  headers: {
 		'Content-Type': 'application/json'
@@ -241,7 +241,7 @@ document.addEventListener('DOMContentLoaded', () => {
 	if (event.target.id === 'delete-transaction') {
 	  const transactionID = event.target.dataset.id;
 	  if (confirm('Are you sure you want to delete this transaction?')) {
-		fetch(`/api/v1/transactions/${transactionID}`, {
+		csrfFetch(`/api/v1/transactions/${transactionID}`, {
 		  method: 'DELETE'
 		})
 		  .then(response => response.json())

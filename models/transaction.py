@@ -6,6 +6,7 @@ import models
 from models.base import BaseModel, Base
 from sqlalchemy import Column, String, Integer, DECIMAL, ForeignKey
 from sqlalchemy.orm import relationship
+from decimal import Decimal
 
 
 class Transaction(BaseModel, Base):
@@ -41,13 +42,36 @@ class Transaction(BaseModel, Base):
 
     def update_transaction(self, **kwargs):
         """ method to update a transaction """
-        self.user.current_balance -= self.amount
-        self.category.current_balance -= self.amount
+        old_amount = Decimal(str(self.amount))
+        new_amount = Decimal(str(kwargs.pop('amount', old_amount)))
+        old_category = self.category
+        new_category = kwargs.pop('category', old_category)
+
+        if new_category is None:
+            raise ValueError('A transaction must belong to a category')
+
+        if 'category_id' in kwargs:
+            if kwargs.pop('category_id') != new_category.id:
+                raise ValueError('Pass the category object when changing category')
+
+        if new_category is not old_category:
+            if old_category is not None:
+                old_category.current_balance -= old_amount
+                old_category.transaction_count -= 1
+            new_category.current_balance += new_amount
+            new_category.transaction_count += 1
+        elif old_category is not None:
+            old_category.current_balance += new_amount - old_amount
+
+        if self.user is not None:
+            self.user.current_balance += new_amount - old_amount
+
+        self.amount = new_amount
+        self.category = new_category
+        self.category_id = new_category.id
+
         if kwargs:
             for key, value in kwargs.items():
-                if hasattr(self, key):
+                if key in {'created_at', 'description'}:
                     setattr(self, key, value)
-
-        self.user.current_balance += self.amount
-        self.category.current_balance += self.amount
         return self

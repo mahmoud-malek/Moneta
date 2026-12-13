@@ -91,10 +91,19 @@ header .logout-wrapper {
     align-items: center;
 }
 
-header .logout-wrapper a {
+header .logout-wrapper form {
+    margin: 0;
+}
+
+header .logout-wrapper button {
+    background: none;
+    border: 0;
     text-decoration: none;
     color: black;
     margin-left: 5px;
+    font: inherit;
+    cursor: pointer;
+    padding: 0;
 }
 
 .cards {

@@ -84,6 +84,10 @@ class DBStorage:
         """ a method to save the current session """
         self.__session.commit()
 
+    def rollback(self):
+        """ Roll back the current transaction """
+        self.__session.rollback()
+
     def delete(self, target=None):
         """A method to delete a target object from the database."""
         if target is not None:
@@ -100,18 +104,31 @@ class DBStorage:
         Returns the object based on the class name and its ID, or
         None if not found
         """
-        id = str(id)
-        if cls and id:
-            objects = self.all(cls)
-            for obj in objects.values():
-                if obj.id == id:
-                    return obj
-        return None
+        if not cls or id is None:
+            return None
+        return self.__session.query(cls).filter_by(id=str(id)).one_or_none()
+
+    def get_user_by_email(self, email):
+        """Return one user by normalized email without loading all users."""
+        if not isinstance(email, str):
+            return None
+        normalized_email = email.strip().lower()
+        return (
+            self.__session.query(user.User)
+            .filter_by(email=normalized_email)
+            .one_or_none()
+        )
 
     def count(self, cls=None):
         """ count the number of objects in the database """
-        objects = self.all(cls)
-        return len(objects)
+        if cls is None:
+            return sum(self.__session.query(model).count()
+                       for model in known_classes.values())
+        if isinstance(cls, str):
+            cls = known_classes.get(cls)
+        if cls not in known_classes.values():
+            return 0
+        return self.__session.query(cls).count()
 
     def convert_to_dic(self, objects):
         """ convert the object to dictionary """

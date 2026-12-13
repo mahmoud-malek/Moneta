@@ -79,9 +79,18 @@ header {
     justify-content: center;
 }
 
-.main .logout-wrapper a {
+.main .logout-wrapper form {
+    margin: 0;
+}
+
+.main .logout-wrapper button {
+    background: none;
+    border: 0;
     text-decoration: none;
     color: black;
+    font: inherit;
+    cursor: pointer;
+    padding: 0;
 }
 
 .profile-content {

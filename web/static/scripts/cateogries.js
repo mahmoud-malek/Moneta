@@ -62,7 +62,7 @@ document.addEventListener('DOMContentLoaded', () => {
       description
     };
 
-    fetch('/api/v1/categories', {
+    csrfFetch('/api/v1/categories', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
@@ -150,7 +150,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (category) {
         const confirmation = confirm(`Are you sure you want to delete ${category.name}?`);
         if (confirmation) {
-          fetch(`/api/v1/categories/${categoryId}`, {
+          csrfFetch(`/api/v1/categories/${categoryId}`, {
             method: 'DELETE'
           })
             .then(response => {
@@ -227,7 +227,7 @@ document.addEventListener('DOMContentLoaded', () => {
       description
     };
 
-    fetch(`/api/v1/categories/${categoryId}`, {
+    csrfFetch(`/api/v1/categories/${categoryId}`, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json'

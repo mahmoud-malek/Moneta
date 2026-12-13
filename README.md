@@ -8,15 +8,15 @@ Moneta is a sleek, user-friendly expense tracker designed to help individuals ma
 - **Budget Setting**: Create custom budgets for different categories to ensure you stay on track with your financial goals.
 - **Detailed Reports**: Gain insights into your financial health with detailed reports and visualizations of your income, expenses, and savings.
 - **User-Friendly Dashboard**: Navigate through the app with ease thanks to a clean, intuitive dashboard that puts all your financial information at your fingertips.
-- **Secure and Private**: Your financial data is encrypted and stored securely, ensuring your privacy and peace of mind.
+- **Privacy**: Passwords are hashed. Financial records are stored in the database without application-level field encryption; configure and verify the hosting provider's encryption and access controls before using real financial data.
 
 ## Technologies Used
 
 - **Frontend**: HTML, CSS, JavaScript
 - **Styling**: Font Awesome, Google Fonts
 - **Backend**: Python with Flask
-- **Database**: MySQL
-- **Deployment**: Ngnix, Gunicorn
+- **Database**: SQLite for local development; MySQL or PostgreSQL in production
+- **Deployment**: Render or PythonAnywhere; Gunicorn
 
 ## Getting Started
 
@@ -24,8 +24,8 @@ To get a local copy up and running follow these simple steps.
 
 ### Prerequisites
 
-- Python 3.6+
-- MySQL
+- Python 3.9+
+- SQLite (included with Python) for local development
 
 ### Installation
 
@@ -47,29 +47,51 @@ To get a local copy up and running follow these simple steps.
    pip install -r requirements.txt
    ```
 
-4. Start the development server
+4. Set a local session secret:
+
+   ```sh
+   export SECRET_KEY="$(python -c 'import secrets; print(secrets.token_hex(32))')"
+   export MONETA_DATABASE_URL="sqlite:///moneta.db"
+   ```
+
+   In PowerShell, use:
+
+   ```powershell
+   $env:SECRET_KEY = python -c "import secrets; print(secrets.token_hex(32))"
+   $env:MONETA_DATABASE_URL = "sqlite:///moneta.db"
+   ```
+
+5. Start the development server
 
    ```sh
    flask --app web.app run --debug
    ```
 
+## Deployment options
+
+The Render Blueprint below is the primary managed deployment path. For a
+PythonAnywhere deployment, see [`docs/pythonanywhere.md`](docs/pythonanywhere.md).
+The legacy `run` script configures an HTTP-only Nginx server; production session
+cookies require HTTPS, so configure and verify TLS before making that VM setup
+public.
+
 ## Deploying on Render
 
-Render can build and host the app as a managed web service. This repository already includes a `render.yaml` blueprint that provisions a free tier web service and a managed MySQL instance. You can deploy in just a few steps:
+Render can build and host the app as a managed web service. The included `render.yaml` blueprint provisions a web service and a managed PostgreSQL database. The application supports PostgreSQL through SQLAlchemy and `psycopg2`.
 
 1. Push your code to a GitHub repository (public or private).
 2. Create a Render account at [https://render.com](https://render.com) and connect it to your GitHub repository.
-3. From the Render dashboard, choose **New + → Blueprint** and select this repository. Render will read `render.yaml`, create the `moneta-db` MySQL database, and set up the `moneta-web` service.
+3. From the Render dashboard, choose **New + → Blueprint** and select this repository. Render will read `render.yaml`, create the `moneta-db` PostgreSQL database, and set up the `moneta-web` service.
 4. When prompted, review the environment variables:
    - `SECRET_KEY` is generated automatically.
    - `MONETA_DATABASE_URL` comes from the managed database connection string.
-   - `MONETA_DB_DRIVER` defaults to `mysql+pymysql`.
+   - `MONETA_DB_DRIVER` is set to `postgresql+psycopg2`.
    - You can add optional overrides (such as custom session secrets) under **Environment → Add Environment Variable**.
 5. Click **Apply** to start the first deploy. Render will run `pip install -r requirements.txt` and start the app via `gunicorn wsgi:application`.
 
 ### Data Migrations
 
-The SQLAlchemy models automatically create tables on startup. If you need sample data, you can add it through the web dashboard or run a custom script against the database using the `MONETA_DATABASE_URL` connection string.
+The SQLAlchemy models create missing tables on startup, but do not alter existing tables. Before upgrading an existing database, follow the email-index migration instructions in `docs/database-migrations.md`. If you need sample data, add it through the web dashboard or run a custom script against the database using the `MONETA_DATABASE_URL` connection string.
 
 ### Running Ad-hoc Commands
 
@@ -77,9 +99,11 @@ For database initialization or one-off scripts, use Render Shell (available unde
 
 ### Production Notes
 
-- Store sensitive credentials (e.g., email SMTP credentials) as Render environment variables rather than hard-coding them.
+- Store sensitive credentials as Render environment variables rather than hard-coding them.
+- Rotate any credentials that were ever committed to Git. Removing them from the current files does not remove them from Git history.
+- Set a strong `SECRET_KEY` and database credentials in the hosting provider's secret manager; do not copy credentials from repository history.
 - Monitor logs in the Render dashboard under **Logs**.
-- Enable automatic deploys so every push to the `master` branch redeploys the service.
+- Enable automatic deploys so pushes to the `main` branch redeploy the service.
 
 ## Contributing
 
